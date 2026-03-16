@@ -50,9 +50,20 @@ switchBtn.addEventListener('click', () =>{
 		switchText.textContent = "Don't have an account?";
 		switchBtn.textContent = 'Sign Up';
 	}
+	authForm.reset();
+	password.type = 'password';
+	confirmPassword.type = 'password';
+	togglePassword.textContent = '👁️';
+	toggleConfirmedPassword.textContent = '👁️';
 });
 
-//LocalStorage Auth
+
+// Auth + Dashboard Logic
+const authContainer = document.getElementById('authContainer');
+const dashboard = document.getElementById('dashboard');
+const userEmailDisplay = document.getElementById('userEmail');
+const logoutBtn = document.getElementById('logoutBtn');
+
 authForm.addEventListener('submit', (e) =>{
 	e.preventDefault();
 
@@ -73,16 +84,31 @@ if(isSignup){
 	}
 	users.push({email: emailVal, password:passVal});
 	localStorage.setItem('users', JSON.stringify(users));
-	alert("Account Created Successfully!");
-	authForm.reset();
+	alert("Account Created Successfully! Please Login.");
+	switchBtn.click(); //Switch to Login
 }else{
 	const users = JSON.parse(localStorage.getItem('users') || '[]');
 	const user = users.find(u => u.email === emailVal && u.password === passVal);
 	if(user){
-		alert("Login Successfully");
-		authForm.reset();
+		
+		// Show Dashboard
+		authContainer.classList.add('hidden');
+		dashboard.classList.remove('hidden');
+		userEmailDisplay.textContent = `Logged in as: ${emailVal}`;
 	}else{
 		alert("Invalid email or password!");
 	}
-  }	
+  }
+
+authForm.reset();
+password.type = 'password';
+confirmPassword.type = 'password';
+togglePassword.textContent = '👁️';
+toggleConfirmedPassword.textContent = '👁️';	
+});
+
+//Logout
+logoutBtn.addEventListener('click', () => {
+	dashboard.classList.add('hidden');
+	authContainer.classList.remove('hidden');
 });
