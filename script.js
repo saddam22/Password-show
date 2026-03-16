@@ -1,7 +1,21 @@
+//Toast
+const toast = document.getElementById('toast');
+function showToast(msg, color='bg-gray-800'){
+	toast.textContent = msg;
+	toast.className = `${color} text-white shadow-lg p-4 rounded-lg`;
+	toast.style.display = 'block';
+	setTimeout(() =>{
+		toast.style.display = 'none';
+	}, 3000);
+}
+
+
 // Dark / Light Mode Toggle
 const toggleMode = document.getElementById('toggleMode');
+if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
 toggleMode.addEventListener('click', () => {
 	document.documentElement.classList.toggle('dark');
+	localStorage.setItem('theme', document.documentElement.classList.contains('dark')?'dark':'light');
 });
 
 
@@ -43,6 +57,8 @@ switchBtn.addEventListener('click', () =>{
 		submitBtn.textContent = 'Sign Up';
 		confirmWrapper.style.display = 'block';
 		nameWrapper.style.display = 'block';
+		confirmPassword.setAttribute('required', true);  
+		document.getElementById('name').setAttribute('required', true);
 		switchText.textContent = 'Already have a account?';
 		switchBtn.textContent = 'Login';
 	}else{
@@ -50,6 +66,8 @@ switchBtn.addEventListener('click', () =>{
 		submitBtn.textContent = 'Login';
 		confirmWrapper.style.display = 'none';
 		nameWrapper.style.display = 'none';
+		confirmPassword.removeAttribute('required');
+		document.getElementById('name').removeAttribute('required');
 		switchText.textContent = "Don't have an account?";
 		switchBtn.textContent = 'Sign Up';
 	}
@@ -81,30 +99,30 @@ authForm.addEventListener('submit', (e) =>{
 	const passVal = password.value;
 	const confirmVal = confirmPassword.value;
 	const nameVal = document.getElementById('name').value;
-
 	const users = JSON.parse(localStorage.getItem('users') || '[]');
 
 
 	if(isSignup){
 		if(passVal !== confirmVal){
-			alert("Passwords do not match!");
+			showToast("Passwords do not match!", 'bg-red-500');
 			return;
 		}
 		if(users.find(u => u.email === emailVal)){
-			alert("Email already registered!");
+			showToast("Email already registered!", 'bg-red-500');
 			return;
 		}
 		users.push({name: nameVal, email: emailVal, password: passVal, avatar: ""});
 		localStorage.setItem('users', JSON.stringify(users));
-		alert("Account Created! Please Login.");
+		showToast("Account Created! Please Login.", 'bg-green-500');
 		switchBtn.click();
 	}else{
 		const user = users.find(u => u.email === emailVal && u.password === passVal);
 		if(user){
 			currentUser  = user;
 			showDashboard();
+			showToast("Login Successfull!", 'bg-green-500');
 		}else{
-			alert("invalid email or password!");
+			showToast("invalid email or password!", 'bg-red-500');
 		}
 	}
 
@@ -136,6 +154,7 @@ avatarInput.addEventListener('change', (e) => {
 			users[index].avatar = reader.result;
 			localStorage.setItem('users', JSON.stringify(users));
 			currentUser.avatar = reader.result;
+			showToast("Avatar updated!", 'bg-blue-500');
 		}
 		reader.readAsDataURL(file);
 	}
@@ -145,6 +164,7 @@ avatarInput.addEventListener('change', (e) => {
 logoutBtn.addEventListener('click', () =>{
 	dashboard.classList.add('hidden');
 	authContainer.classList.remove('hidden');
+	showToast("Logged out!", 'bg-yellow-500');
 });
 
 //Delete Account
@@ -156,6 +176,6 @@ deleteBtn.addEventListener('click', () =>{
 		currentUser = null;
 		dashboard.classList.remove('hidden');
 		authForm.reset();
-		alert("Account deleted successfully!");
+		showToast("Account deleted successfully!", 'bg-red-500');
 	}
 });

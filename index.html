@@ -8,8 +8,25 @@
   <script>
     tailwind.config = { darkMode: 'class' }
   </script>
+  <style>
+    /* Toast Styling */
+    #toast{
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      min-width: 250px;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      display: none;
+      z-index: 50;
+    }
+  </style>
+
 </head>
 <body class="bg-gray-100 dark:bg-gray-900 flex items-center justify-center min-h-screen transition-colors duration-500">
+
+<!-- Auth Container -->
+<div id="toast" class="bg-gray-800 text-white shadow-lg"></div>
 
   <!-- Auth Container -->
   <div id="authContainer" class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg w-96 transition-colors duration-500">
@@ -21,7 +38,7 @@
     <!-- Form -->
     <form id="authForm" class="space-y-5">
      <!-- Name -->
-      <div>
+      <div id="nameWrapper">
         <label class="block text-gray-700 dark:text-gray-200 font-medium mb-1">Name</label>
         <input type="text" id="name" placeholder="Enter your name" required
                class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 transition"/>
