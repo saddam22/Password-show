@@ -11,7 +11,7 @@ const togglePassword = document.getElementById('togglePassword');
 togglePassword.addEventListener('click', () => {
 	const type = password.type === 'password' ? 'text' : 'password';
 	password.type = type;
-	togglePassword.textContent = type ==== 'password' ? '👁️' : '🙈';
+	togglePassword.textContent = type === 'password' ? '👁️' : '🙈';
 });
 
 
@@ -25,19 +25,64 @@ toggleConfirmedPassword.addEventListener('click', () => {
 });
 
 
-//Simple Form Validation
-const form = document.getElementById('signupForm');
-form.addEventListener('submit', (e) =>{
+//Form Switch
+const formTitle = document.getElementById('formTitle');
+const authForm = document.getElementById('authForm');
+const confirmWrapper = document.getElementById('confirmWrapper');
+const submitBtn = document.getElementById('submitBtn');
+const switchBtn = document.getElementById('switchBtn');
+const switchText = document.getElementById('switchText');
+
+let isSignup = true;
+
+switchBtn.addEventListener('click', () =>{
+	isSignup = !isSignup;
+	if(isSignup){
+		formTitle.textContent = 'Sign Up';
+		submitBtn.textContent = 'Sign Up';
+		confirmWrapper.style.display = 'block';
+		switchText.textContent = 'Already have a account?';
+		switchBtn.textContent = 'Login';
+	}else{
+		formTitle.textContent = 'Login';
+		submitBtn.textContent = 'Login';
+		confirmWrapper.style.display = 'none';
+		switchText.textContent = "Don't have an account?";
+		switchBtn.textContent = 'Sign Up';
+	}
+});
+
+//LocalStorage Auth
+authForm.addEventListener('submit', (e) =>{
 	e.preventDefault();
-	if(password.value !== confirmPassword.value){
+
+	const emailVal = document.getElementById('email').value;
+	const passVal = password.value;
+	const confirmVal = confirmPassword.value;
+
+if(isSignup){
+	if(passVal !== confirmVal){
 		alert("Passwords do not match!");
 		return;
 	}
-	alert("Account Created Successfully!");
-	form.reset();
-	password.type = 'password';
-	confirmPassword.type = 'password';
-	togglePassword.textContent = '👁️';
-	toggleConfirmedPassword.textContent = '👁️';
-});
 
+	const users = JSON.parse(localStorage.getItem('users') || '[]');
+	if(users.find(u => u.email === emailVal)){
+		alert("Email already registered!");
+		return;
+	}
+	users.push({email: emailVal, password:passVal});
+	localStorage.setItem('users', JSON.stringify(users));
+	alert("Account Created Successfully!");
+	authForm.reset();
+}else{
+	const users = JSON.parse(localStorage.getItem('users') || '[]');
+	const user = users.find(u => u.email === emailVal && u.password === passVal);
+	if(user){
+		alert("Login Successfully");
+		authForm.reset();
+	}else{
+		alert("Invalid email or password!");
+	}
+  }	
+});
